@@ -113,14 +113,14 @@ Dữ liệu truyền theo định dạng JSON:
 
 <p align="center">
   <!-- Thêm ảnh sơ đồ khối hệ thống (Hình 3.1 trong báo cáo) -->
-  <img src="images/Cluster1.png.png" width="750" alt="Màn hình Cluster 1"/>
+  <img src="images/Cluster1.png" width="750" alt="Màn hình Cluster 1"/>
   <br/>
   <em>Màn hình Cluster 1</em>
 </p>
 
 <p align="center">
   <!-- Thêm ảnh sơ đồ khối hệ thống (Hình 3.1 trong báo cáo) -->
-  <img src="images/Cluster2.png.png" width="750" alt="Màn hình Cluster 2"/>
+  <img src="images/Cluster2.png" width="750" alt="Màn hình Cluster 2"/>
   <br/>
   <em>Màn hình Cluster 2</em>
 </p>
@@ -129,7 +129,7 @@ Dữ liệu truyền theo định dạng JSON:
 
 <p align="center">
   <!-- Thêm ảnh sơ đồ khối hệ thống (Hình 3.1 trong báo cáo) -->
-  <img src="images/IVI.png.png" width="750" alt="Màn hình IVI"/>
+  <img src="images/IVI.png" width="750" alt="Màn hình IVI"/>
   <br/>
   <em>Màn hình IVI</em>
 </p>
@@ -138,14 +138,14 @@ Dữ liệu truyền theo định dạng JSON:
 
 <p align="center">
   <!-- Thêm ảnh sơ đồ khối hệ thống (Hình 3.1 trong báo cáo) -->
-  <img src="images/pcb.png.png.png" width="750" alt="Sơ đồ mạch nguyên lý"/>
+  <img src="images/pcb.png" width="750" alt="Sơ đồ mạch nguyên lý"/>
   <br/>
   <em>Sơ đồ mạch nguyên lý</em>
 </p>
 
 <p align="center">
   <!-- Thêm ảnh sơ đồ khối hệ thống (Hình 3.1 trong báo cáo) -->
-  <img src="images/pcb1.png.png.png" width="750" alt="Thiết kế PCB"/>
+  <img src="images/pcb1.png" width="750" alt="Thiết kế PCB"/>
   <br/>
   <em>Thiết kế PCB</em>
 </p>
