@@ -10,9 +10,32 @@ Window {
     visible: true
     title: qsTr("IVI Interface")
 
-    property bool isDarkTheme: false
-    property string currentLang: "en"
-    property int currentPage: 0
+    property bool updatingFromESP32: false
+    property bool isDarkTheme: true
+    property string currentLang: "vi"
+    property bool settingsLoaded: false
+
+    Component.onCompleted: {
+            serialManager.requestSettings()
+        }
+    // ===== Connections để nhận tín hiệu =====
+    Connections {
+        target: serialManager
+
+        onThemeReceived:{
+            isDarkTheme = (theme === "dark")
+            themeSwitch.checked = isDarkTheme
+            updatingFromESP32 = false
+        }
+
+        onLanguageReceived:{
+            currentLang = lang
+            translatorMgr.switchLanguage(lang)
+            languageBox.currentIndex = (lang === "vi" ? 1 : 0)
+            updatingFromESP32 = false
+        }
+    }
+    property int currentPage: 3
 
     // Màu sắc theo theme
     property color backgroundColor: isDarkTheme ? "#0f1419" : "#e8edf2"
@@ -67,7 +90,7 @@ Window {
 
             // Logo text
             Text {
-                text: "IVI SYSTEM"
+                text: qsTr("IVI SYSTEM")
                 font.pixelSize: 80
                 font.bold: true
                 color: "#FFFFFF"
@@ -99,7 +122,7 @@ Window {
 
             // Subtitle
             Text {
-                text: "In-Vehicle Infotainment"
+                text: qsTr("In-Vehicle Infotainment")
                 font.pixelSize: 24
                 color: "#A0A0A0"
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -158,7 +181,7 @@ Window {
 
             // Loading text
             Text {
-                text: "Đang khởi động hệ thống..."
+                text: qsTr("System is starting up...")
                 font.pixelSize: 16
                 color: "#808080"
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -270,6 +293,7 @@ Window {
                     id: icon1
                     source: "qrc:/Images/left-ivi/Union1.png"
                     anchors.fill: parent
+                    opacity: currentPage === 0 ? 1.0 : 0.5
                 }
 
                 MouseArea {
@@ -291,6 +315,7 @@ Window {
                     id: icon2
                     source: "qrc:/Images/left-ivi/Union2.png"
                     anchors.fill: parent
+                    opacity: currentPage === 1 ? 1.0 : 0.5
                 }
 
                 MouseArea {
@@ -312,6 +337,8 @@ Window {
                     id: icon3
                     source: "qrc:/Images/left-ivi/Union3.png"
                     anchors.fill: parent
+                    opacity: currentPage === 2 ? 1.0 : 0.5
+
                 }
 
                 MouseArea {
@@ -333,6 +360,7 @@ Window {
                     id: icon4
                     source: "qrc:/Images/left-ivi/Union4.png"
                     anchors.fill: parent
+                    opacity: currentPage === 3 ? 1.0 : 0.5
                 }
 
                 MouseArea {
@@ -354,6 +382,7 @@ Window {
                     id: icon5
                     source: "qrc:/Images/left-ivi/Union5.png"
                     anchors.fill: parent
+                    opacity: currentPage === 4 ? 1.0 : 0.5
                 }
 
                 MouseArea {
@@ -712,6 +741,21 @@ Window {
                                 artist: "Wham"
                                 cover: "qrc:/Images/face-ivi/LastChristmas.jpg"
                             }
+                            ListElement {
+                                title: "Việt Nam tôi"
+                                artist: "Jack - KICM"
+                                cover: "qrc:/Images/face-ivi/VietNamToi.jpg"
+                            }
+                            ListElement {
+                                title: "Vua Hair tặc"
+                                artist: "noname"
+                                cover: "qrc:/Images/face-ivi/VietNamToi.jpg"
+                            }
+                            ListElement {
+                                title: "Right now V2"
+                                artist: "Akon x UIA"
+                                cover: "qrc:/Images/face-ivi/RightNow.png"
+                            }
                         }
 
                         // Function to load song
@@ -766,6 +810,15 @@ Window {
                                     isPlaying = false
                                     currentTime = 0
                                     customSlider.value = 0
+
+                                    var next = currentSongIndex + 1
+                                    if (next >= musicModel.count) {
+                                        next = 0
+                                    }
+                                    playPauseButton.isPlaying = true
+                                    isPlaying = true
+                                    parent.loadSong(next)
+                                    serialManager.sendSongNumber(next + 1)
                                 }
                             }
                         }
@@ -913,8 +966,16 @@ Window {
                                 onClicked: {
                                     isPlaying = !isPlaying
                                     console.log("Music button clicked - isPlaying:", isPlaying)
+                                    if (isPlaying) {
+                                        // Resume nhạc hoặc phát bài mới
+                                        serialManager.sendCommand("start")
+                                    } else {
+                                        // Tạm dừng nhạc
+                                        serialManager.sendCommand("pause")
+                                    }
                                 }
                             }
+
                         }
 
                         // Previous button
@@ -943,7 +1004,10 @@ Window {
                                     if (prevIndex < 0) {
                                         prevIndex = musicModel.count - 1
                                     }
+                                    playPauseButton.isPlaying = true
+                                    isPlaying = true
                                     parent.parent.loadSong(prevIndex)
+                                    serialManager.sendSongNumber(prevIndex + 1)
                                 }
                             }
                         }
@@ -974,7 +1038,10 @@ Window {
                                     if (nextIndex >= musicModel.count) {
                                         nextIndex = 0
                                     }
+                                    playPauseButton.isPlaying = true
+                                    isPlaying = true
                                     parent.parent.loadSong(nextIndex)
+                                    serialManager.sendSongNumber(nextIndex + 1)
                                 }
                             }
                         }
@@ -988,6 +1055,12 @@ Window {
                             from: 0
                             to: 100
                             value: 50
+
+                            onValueChanged: {
+                                var volDF = Math.round(volumeSlider.value * 30 / 100)
+                                serialManager.sendData("vol:" + volDF + "\n")
+                                console.log("Send volume:", volDF)
+                            }
 
                             background: Rectangle {
                                 anchors.fill: parent
@@ -1104,6 +1177,10 @@ Window {
                                         console.log("Playing:", title, "-", artist)
                                         var musicPage = parent.parent.parent.parent
                                         musicPage.loadSong(index)
+                                        playPauseButton.isPlaying = true
+                                        isPlaying = true
+
+                                        serialManager.sendSongNumber(index + 1)
                                     }
                                 }
                             }
@@ -1142,8 +1219,14 @@ Window {
                             Switch {
                                 id: themeSwitch
                                 checked: isDarkTheme
-                                onCheckedChanged: isDarkTheme = checked
+                                onClicked: {
+                                    var newTheme = checked ? "dark" : "light"
+                                    console.log("User clicked theme:", newTheme)
+                                    serialManager.sendCommand("theme:" + newTheme)
+                                    isDarkTheme = checked
+                                 }
                             }
+
                         }
 
                         // ===== LANGUAGE =====
@@ -1164,9 +1247,10 @@ Window {
                                 model: ["en", "vi"]
                                 currentIndex: 0
                                 onCurrentIndexChanged: {
-                                    console.log("Changing language to:", model[currentIndex]);
-                                    translatorMgr.switchLanguage(model[currentIndex]);
-                                }
+                                    console.log("Changing language to:", model[currentIndex])
+                                    translatorMgr.switchLanguage(model[currentIndex])
+                                    serialManager.sendCommand("lang:" + model[currentIndex])
+                                 }
                             }
                         }
                     }

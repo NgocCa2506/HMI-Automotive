@@ -4,41 +4,27 @@
 #include <QTranslator>
 #include <QDebug>
 
+#include <serialmanager.h>
+#include "espdata.h"
 #include "translatormanager.h"
 
 int main(int argc, char *argv[])
 {
+    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+
     QGuiApplication app(argc, argv);
 
-    // Set application properties
-    app.setApplicationName("IVI Interface");
-    app.setOrganizationName("YourCompany");
-
-    // Create translator manager
-    TranslatorManager translatorManager(&app);
-
     QQmlApplicationEngine engine;
+    SerialManager serialManager;
+    TranslatorManager translatorManager(&app);
 
     // Register translator manager to QML
     engine.rootContext()->setContextProperty("translatorMgr", &translatorManager);
-
-    // Load QML
-    const QUrl url(QStringLiteral("qrc:/main.qml"));
-
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
-                     &app, [url](QObject *obj, const QUrl &objUrl) {
-        if (!obj && url == objUrl)
-            QCoreApplication::exit(-1);
-    }, Qt::QueuedConnection);
-
-    engine.load(url);
-
-    if (engine.rootObjects().isEmpty()) {
-        qDebug() << "Failed to load QML!";
+    engine.rootContext()->setContextProperty("serialManager", &serialManager);
+    engine.rootContext()->setContextProperty("espData", serialManager.espData());
+    engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
+    if (engine.rootObjects().isEmpty())
         return -1;
-    }
-
-    qDebug() << "Application started successfully";
 
     return app.exec();
 }

@@ -1,12 +1,20 @@
 import QtQuick 2.12
 import QtQuick.Window 2.12
 import QtQuick.Controls 2.12
+import "Common"
 Window {
     id: windowCluster
     visible: true
     width: 1280
     height: 520
     title: qsTr("Cluster")
+
+    Component.onCompleted: {
+           startGaugeAnimation()
+       }
+    function startGaugeAnimation() {
+           animFull.start()
+       }
 
     Item {
         id: background
@@ -19,11 +27,9 @@ Window {
                 ? "qrc:/Images/Back-ground/Bg-battery.svg"
                 : "qrc:/Images/Back-ground/Bg-music.svg"
         }
-
        }
 
-
-    //icon left
+    // Icon left
     Item {
         id: iconleft
         width: 243
@@ -33,11 +39,46 @@ Window {
 
         ListModel {
             id: iconModel
-            ListElement { name: "turnleft"; imgX: 165; imgY: 53; imgWidth: 32;  imgSource: "qrc:/Images/Icon-left/turn-left.svg" }
-            ListElement { name: "handbrake"; imgX: 119; imgY: 84; imgWidth: 32; imgSource: "qrc:/Images/Icon-left/handbrake.svg" }
-            ListElement { name: "battery"; imgX: 81; imgY: 129; imgWidth: 32;  imgSource: "qrc:/Images/Icon-left/battery.svg" }
-            ListElement { name: "temperature"; imgX: 56; imgY: 184; imgWidth: 32; imgSource: "qrc:/Images/Icon-left/temperature.svg" }
-            ListElement { name: "abs"; imgX: 38; imgY: 241; imgWidth: 32; imgSource: "qrc:/Images/Icon-left/brake-abs.svg" }
+            ListElement {
+                name: "turnleft"
+                imgX: 165
+                imgY: 53
+                imgWidth: 32
+                imgSource: "qrc:/Images/Icon-left/turn-left.svg"
+                buttonIndex: 4
+            }
+            ListElement {
+                name: "handbrake"
+                imgX: 119
+                imgY: 84
+                imgWidth: 32
+                imgSource: "qrc:/Images/Icon-left/handbrake.svg"
+                buttonIndex: 7
+            }
+            ListElement {
+                name: "battery"
+                imgX: 81
+                imgY: 129
+                imgWidth: 32
+                imgSource: "qrc:/Images/Icon-left/battery.svg"
+                buttonIndex: 9
+            }
+            ListElement {
+                name: "temperature"
+                imgX: 56
+                imgY: 184
+                imgWidth: 32
+                imgSource: "qrc:/Images/Icon-left/temperature.svg"
+                buttonIndex: 8
+            }
+            ListElement {
+                name: "abs"
+                imgX: 38
+                imgY: 241
+                imgWidth: 32
+                imgSource: "qrc:/Images/Icon-left/brake-abs.svg"
+                buttonIndex: 3
+            }
         }
 
         Repeater {
@@ -50,9 +91,52 @@ Window {
                 width: imgWidth
                 source: imgSource
                 fillMode: Image.PreserveAspectFit
+
+                // Opacity mặc định
+                opacity: 1
+
+                // Animation nháy3
+                SequentialAnimation {
+                    id: blinkAnimation
+                    loops: Animation.Infinite
+                    running: false
+
+                    NumberAnimation {
+                        target: imageIcon
+                        property: "opacity"
+                        from: 0
+                        to: 1
+                        duration: 500
+                        easing.type: Easing.InOutQuad
+                    }
+                    NumberAnimation {
+                        target: imageIcon
+                        property: "opacity"
+                        from: 1
+                        to: 0
+                        duration: 500
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                Connections {
+                    target: serialManager
+                    onEspDataUpdated: function(data) {
+                        if (buttonIndex >= 0 && buttonIndex < espData.buttons.length) {
+                            if (espData.buttons[buttonIndex] === 1) {
+                                blinkAnimation.running = true
+                            } else {
+                                blinkAnimation.running = false
+                                imageIcon.opacity = 1
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+
+
     //icon right
     Item {
         id: iconright
@@ -63,11 +147,11 @@ Window {
 
         ListModel {
             id: iconModel2
-            ListElement { name: "turnright"; imgX: 38; imgY: 53; imgWidth: 32;  imgSource: "qrc:/Images/Icon-right/turn-right.svg" }
-            ListElement { name: "lighthigh"; imgX: 84; imgY: 84; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/light-high.svg" }
-            ListElement { name: "lightdown"; imgX: 122; imgY: 129; imgWidth: 32;  imgSource: "qrc:/Images/Icon-right/light-down.svg" }
-            ListElement { name: "seatbelt"; imgX: 147; imgY: 184; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/seat-belt.svg" }
-            ListElement { name: "parking"; imgX: 165; imgY: 241; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/parking.svg" }
+            ListElement { name: "turnright"; imgX: 38; imgY: 53; imgWidth: 32;  imgSource: "qrc:/Images/Icon-right/turn-right.svg"; buttonIndex: 5 }
+            ListElement { name: "lighthigh"; imgX: 84; imgY: 84; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/light-high.svg"; buttonIndex: 2 }
+            ListElement { name: "lightdown"; imgX: 122; imgY: 129; imgWidth: 32;  imgSource: "qrc:/Images/Icon-right/light-down.svg"; buttonIndex: 1 }
+            ListElement { name: "seatbelt"; imgX: 147; imgY: 184; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/seat-belt.svg"; buttonIndex: 6 }
+            ListElement { name: "parking"; imgX: 165; imgY: 241; imgWidth: 32; imgSource: "qrc:/Images/Icon-right/parking.svg"; buttonIndex: 0 }
         }
 
         Repeater {
@@ -80,9 +164,35 @@ Window {
                 width: imgWidth
                 source: imgSource
                 fillMode: Image.PreserveAspectFit
+
+                opacity: 1
+
+                SequentialAnimation {
+                    id: blinkAnimation2
+                    loops: Animation.Infinite
+                    running: false
+
+                    NumberAnimation { target: imageIcon2; property: "opacity"; from: 0.3; to: 1.0; duration: 500; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: imageIcon2; property: "opacity"; from: 1.0; to: 0.3; duration: 500; easing.type: Easing.InOutQuad }
+                }
+
+                Connections {
+                    target: serialManager
+                    onEspDataUpdated: function(data) {
+                        if (buttonIndex >= 0 && buttonIndex < espData.buttons.length) {
+                            if (espData.buttons[buttonIndex] === 1) {
+                                blinkAnimation2.running = true
+                            } else {
+                                blinkAnimation2.running = false
+                                imageIcon2.opacity = 1
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+
     //Time
     Item {
         id: timer
@@ -91,15 +201,27 @@ Window {
         anchors.top: background.top
         anchors.horizontalCenter: background.horizontalCenter
         anchors.topMargin: 30
+
         Text {
             id: texttime
             width: parent.width
-            text: qsTr("9:53 PM")
+            text: Qt.formatTime(new Date(), "hh:mm:ss AP")
             horizontalAlignment: Text.AlignHCenter
             color: "#FFF"
             font.pointSize: 18
         }
+
+        Timer {
+            id: realtimeTimer
+            interval: 1000
+            running: true
+            repeat: true
+            onTriggered: {
+                texttime.text = Qt.formatTime(new Date(), "hh:mm:ss AP")
+            }
+        }
     }
+
     //Speed
     Item{
         id: speed
@@ -118,55 +240,14 @@ Window {
             anchors.centerIn: speed
         }
 
-        Canvas {
-                id: progressArc1
-                anchors.fill: parent
-
-                property real progress: 0.0
-
-
-                onProgressChanged: requestPaint()
-
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.reset();
-
-                    var centerX = width / 2;
-                    var centerY = height / 2;
-                    var radius = Math.min(width, height) / 2 - 24;
-
-                    // góc bắt đầu và kết thúc (radian)
-                    var startAngle = Math.PI * 0.74;
-                    var totalSweep = Math.PI * 1.53;
-                    var endAngle = startAngle + totalSweep * progress;
-
-                    // clear canvas
-                    ctx.clearRect(0, 0, width, height);
-
-                    ctx.beginPath();
-                    ctx.lineWidth = 14;
-                    ctx.lineCap = "round";
-                    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-                    ctx.arc(centerX, centerY, radius, startAngle, startAngle + totalSweep, false);
-                    ctx.stroke();
-
-                    // vẽ cung tiến độ
-                    ctx.beginPath();
-                    ctx.lineWidth = 12;
-                    ctx.lineCap = "round";
-
-                    // gradient
-                    var g = ctx.createLinearGradient(centerX - radius, centerY, centerX + radius, centerY);
-                    g.addColorStop(0, "#fff");
-                    g.addColorStop(1, "#ff6a00");
-                    ctx.strokeStyle = g;
-
-                    ctx.arc(centerX, centerY, radius, startAngle, endAngle, false);
-                    ctx.stroke();
-                }
-
-                Behavior on progress { NumberAnimation { duration: 300 } }
-            }
+        ProgressArc {
+               id: progressArc1
+               anchors.fill: parent
+               maxValue: 160
+               colorStart: "#ffffff"
+               colorEnd: "#ff6a00"
+               allowUpdate: false
+           }
 
             // text hiển thị tốc độ
             Text {
@@ -177,15 +258,6 @@ Window {
                 font.pixelSize: 35
                 color: "white"
             }
-
-            // chạy thử tăng giảm
-            SequentialAnimation {
-                    running: true
-                    loops: Animation.Infinite
-                    NumberAnimation { target: progressArc1; property: "progress"; from: 0.0; to: 1.0; duration: 3000; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: progressArc1; property: "progress"; from: 1.0; to: 0.0; duration: 3000; easing.type: Easing.InOutQuad }
-                }
-
         Text {
             id: textecho
             text: qsTr("Echo")
@@ -199,6 +271,14 @@ Window {
             color: "#FFF"
             font.pointSize: 12
         }
+        Connections {
+            target: serialManager
+            onEspDataUpdated: {
+                if (progressArc1.allowUpdate)
+                    progressArc1.progress = espData.pot32 / progressArc1.maxValue
+            }
+        }
+
     }
 
     //Tacho
@@ -217,58 +297,15 @@ Window {
             fillMode: Image.PreserveAspectFit
             anchors.centerIn: tacho
         }
+        ProgressArc {
+               id: progressArc
+               anchors.fill: parent
+               maxValue: 8
+               colorStart: "#ffffff"
+               colorEnd: "#ff6a00"
+               allowUpdate: false
+           }
 
-        Canvas {
-                id: progressArc
-                anchors.fill: parent
-
-                property real progress: 0.0
-
-
-                // vẽ lại mỗi khi progress thay đổi
-                onProgressChanged: requestPaint()
-
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.reset();
-
-                    var centerX = width / 2;
-                    var centerY = height / 2;
-                    var radius = Math.min(width, height) / 2 - 24;
-
-                    // góc bắt đầu và kết thúc (radian)
-                    var startAngle = Math.PI * 0.74;
-                    var totalSweep = Math.PI * 1.53;
-                    var endAngle = startAngle + totalSweep * progress;
-
-                    // clear canvas
-                    ctx.clearRect(0, 0, width, height);
-
-                    // vẽ nền cung mờ
-                    ctx.beginPath();
-                    ctx.lineWidth = 14;
-                    ctx.lineCap = "round";
-                    ctx.strokeStyle = "rgba(255,255,255,0.12)";
-                    ctx.arc(centerX, centerY, radius, startAngle, startAngle + totalSweep, false);
-                    ctx.stroke();
-
-                    // vẽ cung tiến độ
-                    ctx.beginPath();
-                    ctx.lineWidth = 12;
-                    ctx.lineCap = "round";
-
-                    // gradient ngang
-                    var g = ctx.createLinearGradient(centerX - radius, centerY, centerX + radius, centerY);
-                    g.addColorStop(0, "#fff");
-                    g.addColorStop(1, "#ff6a00");
-                    ctx.strokeStyle = g;
-
-                    ctx.arc(centerX, centerY, radius, startAngle, endAngle, false);
-                    ctx.stroke();
-                }
-
-                Behavior on progress { NumberAnimation { duration: 300 } }
-            }
 
             // text hiển thị tốc độ: tham chiếu tới progressArc.progress
             Text {
@@ -280,13 +317,6 @@ Window {
                 color: "white"
             }
 
-            // chạy thử tăng giảm
-            SequentialAnimation {
-                    running: true
-                    loops: Animation.Infinite
-                    NumberAnimation { target: progressArc; property: "progress"; from: 0.0; to: 1.0; duration: 3000; easing.type: Easing.InOutQuad }
-                    NumberAnimation { target: progressArc; property: "progress"; from: 1.0; to: 0.0; duration: 3000; easing.type: Easing.InOutQuad }
-                }
         Text {
             id: textgear
             text: qsTr("Gear")
@@ -300,193 +330,108 @@ Window {
             color: "#FFF"
             font.pointSize: 12
         }
+        Connections {
+            target: serialManager
+            onEspDataUpdated: {
+                if (progressArc.allowUpdate)
+                    progressArc.progress = espData.pot33 / progressArc.maxValue
+            }
+        }
     }
 
     //fuel
-    Item {
-        id: fuel
-        y: 273
-        width: 300
-        height: 300
-        anchors.bottomMargin: 55
-        anchors.leftMargin: 40
-        anchors.bottom: background.bottom
-        anchors.left: background.left
-        Canvas{
-            id: fuelprogress
-            anchors.fill: parent
+        ArcGauge {
+            id: fuelGauge
+            width: 300
+            height: 300
+            anchors.bottom: background.bottom
+            anchors.left: background.left
+            anchors.bottomMargin: 55
+            anchors.leftMargin: 40
 
-            property real progress: 0.0
-            rotation: 10
+            startAngle: Math.PI * 0.43
+            totalSweep: Math.PI * 0.44
+            reverse: false
+            rotationAngle: 10
+            colorStart: "#00CC33"
+            colorEnd: "#FFF"
+            labelMin: "0"
+            labelMax: "100"
 
-
-
-            // vẽ lại mỗi khi progress thay đổi
-            onProgressChanged: requestPaint()
-
-            onPaint: {
-                var ctx = getContext("2d");
-                ctx.reset();
-
-                var centerX = width / 2;
-                var centerY = height / 2;
-                var radius = Math.min(width, height) / 2 - 24;
-
-                // góc bắt đầu và kết thúc (radian)
-                var startAngle = Math.PI * 0.43;
-                var totalSweep = Math.PI * 0.44;
-                var endAngle = startAngle + totalSweep * progress;
-
-                // clear canvas
-                ctx.clearRect(0, 0, width, height);
-
-                // vẽ nền cung mờ
-                ctx.beginPath();
-                ctx.lineWidth = 14;
-                ctx.lineCap = "round";
-                ctx.strokeStyle = "rgba(255,255,255,0.12)";
-                ctx.arc(centerX, centerY, radius, startAngle, startAngle + totalSweep, false);
-                ctx.stroke();
-
-                // vẽ cung tiến độ
-                ctx.beginPath();
-                ctx.lineWidth = 12;
-                ctx.lineCap = "round";
-
-                // gradient ngang
-                var g = ctx.createLinearGradient(centerX - radius, centerY, centerX + radius, centerY);
-                g.addColorStop(0, "#00CC33");
-                g.addColorStop(1, "#fff");
-                ctx.strokeStyle = g;
-
-                ctx.arc(centerX, centerY, radius, startAngle, endAngle, false);
-                ctx.stroke();
-            }
-
-            Behavior on progress { NumberAnimation { duration: 300 } }
+            // progress được update realtime
+            progress: 0.0
+            allowUpdate: false
         }
-        SequentialAnimation {
-                running: true
-                loops: Animation.Infinite
-                NumberAnimation { target: fuelprogress; property: "progress"; from: 0.0; to: 1.0; duration: 3000; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: fuelprogress; property: "progress"; from: 1.0; to: 0.0; duration: 3000; easing.type: Easing.InOutQuad }
+
+        Connections {
+            target: serialManager
+            onEspDataUpdated: {
+                if (fuelGauge.allowUpdate) {
+                    fuelGauge.progress = espData.pot34 / 100.0
+                }
             }
+        }
+
         Image {
             id: batteryimg
             width: 30
             height: 30
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
+            anchors.bottom: fuelGauge.bottom
+            anchors.left: fuelGauge.left
             anchors.bottomMargin: 20
             anchors.leftMargin: 30
             source: "Images/Icon-left/battery.svg"
         }
-        Text {
-            id: text0
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            text: qsTr("0")
-            anchors.bottomMargin: 13
-            font.pointSize: 13
-            anchors.leftMargin: 170
-            color: "#FFFFFF"
+
+
+
+        // Temperature Gauge
+        ArcGauge {
+            id: tempGauge
+            width: 300
+            height: 300
+            anchors.bottom: background.bottom
+            anchors.right: background.right
+            anchors.bottomMargin: 55
+            anchors.rightMargin: 40
+
+            startAngle: Math.PI * 0.13
+            totalSweep: Math.PI * 0.44
+            reverse: true
+            rotationAngle: -10
+            colorStart: "#FFFFFF"
+            colorEnd: "#FF3333"
+            labelMin: ""
+            labelMax: ""  // ví dụ nhiệt độ tối đa 50°C
+
+            progress: 0.0
+            allowUpdate: false
         }
-        Text {
-            id: text100
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            text: qsTr("100")
-            anchors.bottomMargin: 135
-            anchors.leftMargin: 10
-            color: "#FFFFFF"
-        }
 
-    }
-
-    //temperature
-    Item {
-        id: temp
-        y: 273
-        width: 300
-        height: 300
-        anchors.bottomMargin: 55
-        anchors.rightMargin: 40
-        anchors.bottom: background.bottom
-        anchors.right: background.right
-        Canvas {
-            id: tempprogress
-            anchors.fill: parent
-            property real progress: 0.0
-            rotation: -10
-
-            onProgressChanged: requestPaint()
-
-            onPaint: {
-                var ctx = getContext("2d");
-                ctx.reset();
-
-                var centerX = width / 2;
-                var centerY = height / 2;
-                var radius = Math.min(width, height) / 2 - 24;
-
-                // góc bắt đầu và tổng quét
-                var startAngle = Math.PI * 0.13;
-                var totalSweep = Math.PI * 0.44;
-
-                // góc cuối cùng của cung
-                var angleEnd = startAngle + totalSweep;
-
-                // clear canvas
-                ctx.clearRect(0, 0, width, height);
-
-                // --- vẽ nền cung mờ (giữ nguyên hướng: start -> end, clockwise)
-                ctx.beginPath();
-                ctx.lineWidth = 14;
-                ctx.lineCap = "round";
-                ctx.strokeStyle = "rgba(255,255,255,0.12)";
-                ctx.arc(centerX, centerY, radius, startAngle, angleEnd, false);
-                ctx.stroke();
-
-                // --- vẽ cung tiến độ: BẮT ĐẦU TỪ angleEnd và quét NGƯỢC về startAngle
-                var progressAngle = angleEnd - totalSweep * progress; // góc hiện tại khi quét ngược
-                ctx.beginPath();
-                ctx.lineWidth = 12;
-                ctx.lineCap = "round";
-
-                // gradient ngang (có thể giữ hoặc đổi tuỳ ý)
-                var g = ctx.createLinearGradient(centerX - radius, centerY, centerX + radius, centerY);
-                g.addColorStop(0, "#fff");
-                g.addColorStop(1, "#FF3333");
-                ctx.strokeStyle = g;
-
-                // vẽ ngược: start = angleEnd, end = progressAngle, anticlockwise = true
-                ctx.arc(centerX, centerY, radius, angleEnd, progressAngle, true);
-                ctx.stroke();
+        // Connections để cập nhật dữ liệu ESP32
+        Connections {
+            target: serialManager
+            onEspDataUpdated: {
+                if (tempGauge.allowUpdate) {
+                    tempGauge.progress = espData.temp / 50.0
+                }
             }
-
-            Behavior on progress { NumberAnimation { duration: 300 } }
         }
 
-        SequentialAnimation {
-                running: true
-                loops: Animation.Infinite
-                NumberAnimation { target: tempprogress; property: "progress"; from: 0.0; to: 1.0; duration: 3000; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: tempprogress; property: "progress"; from: 1.0; to: 0.0; duration: 3000; easing.type: Easing.InOutQuad }
-            }
         Image {
             id: tempimg
             width: 30
             height: 30
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
+            anchors.bottom: tempGauge.bottom
+            anchors.right: tempGauge.right
             anchors.bottomMargin: 20
             anchors.rightMargin: 30
             source: "Images/Icon-left/temperature.svg"
         }
         Text {
             id: text0tacho
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
+            anchors.bottom: tempGauge.bottom
+            anchors.right: tempGauge.right
             text: qsTr("0")
             anchors.bottomMargin: 13
             font.pointSize: 13
@@ -495,15 +440,43 @@ Window {
         }
         Text {
             id: text8tacho
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            text: qsTr("8")
+            anchors.bottom: tempGauge.bottom
+            anchors.right: tempGauge.right
+            text: qsTr("50")
             anchors.bottomMargin: 135
             anchors.rightMargin: 19
             color: "#FFFFFF"
         }
 
-    }
+        SequentialAnimation {
+            id: animFull
+            running: false
+
+            // Tăng lên max
+            ParallelAnimation {
+                NumberAnimation { target: progressArc1; property: "progress"; to: 1; duration: 1000 }
+                NumberAnimation { target: progressArc;  property: "progress"; to: 1; duration: 1000 }
+                NumberAnimation { target: fuelGauge;    property: "progress"; to: 1; duration: 1000 }
+                NumberAnimation { target: tempGauge;    property: "progress"; to: 1; duration: 1000 }
+            }
+
+            // Giảm về 0
+            ParallelAnimation {
+                NumberAnimation { target: progressArc1; property: "progress"; to: 0; duration: 1000 }
+                NumberAnimation { target: progressArc;  property: "progress"; to: 0; duration: 1000 }
+                NumberAnimation { target: fuelGauge;    property: "progress"; to: 0; duration: 1000 }
+                NumberAnimation { target: tempGauge;    property: "progress"; to: 0; duration: 1000 }
+            }
+
+            onStopped: {
+                // cho phép nhận dữ liệu esp
+                progressArc1.allowUpdate = true
+                progressArc.allowUpdate = true
+                fuelGauge.allowUpdate = true
+                tempGauge.allowUpdate = true
+            }
+        }
+
 
     Image {
         id: icondirectionlimit
@@ -526,8 +499,7 @@ Window {
         anchors.rightMargin: 370
         anchors.bottomMargin: 60
     }
-
-
+//content music
     Item{
         id: content1
         width: 405
@@ -536,244 +508,146 @@ Window {
         anchors.verticalCenter: background.verticalCenter
         anchors.verticalCenterOffset: 20
         visible: true
+//        MusicPlayer {
+//                anchors.fill: parent
+//            }
         Item {
-            id: playmusic
-            width: 405
-            height: 304
-
-            Item {
-                id: musicpre
-                width: 129
-                height: 174
-                z: 1
-                anchors.top: parent.top
-                anchors.topMargin: 30
-                Rectangle{
-                    id: imgmusicpre
-                    anchors.left: parent.left
-                    width: 127
-                    height: 148
-                Image {
-                    id: imgmusic
-                    source: "Images/Music/imgjack.png"
-                    anchors.fill: parent
-                }
-                }
-                Text {
-                    id: namemusicpre
-                    text: qsTr("Thien An oi")
-                    anchors.top: imgmusicpre.bottom
-                    anchors.left: imgmusicpre.left
-                    anchors.right: imgmusicpre.right
-                    anchors.topMargin: 10
-                    font.pointSize: 16
-                    color: "#FFF"
-                    horizontalAlignment: Text.AlignHCenter
-
-                }
-                Text {
-                    id: authmusicpre
-                    text: qsTr("Jackma")
-                    anchors.top: imgmusicpre.bottom
-                    anchors.topMargin: 50
-                    anchors.left: imgmusicpre.left
-                    anchors.right: imgmusicpre.right
-                    horizontalAlignment: Text.AlignHCenter
-                    color: "#FFF"
-                }
-
-            }
-
-            Item {
-                id: musiccurrent
-                width: 180
-                height: 222
+            id: weather
+            height: 346
+            width: 266
+            anchors.top: parent.top
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.topMargin: 20
+            Text {
+                id: textcity
+                text: qsTr("Da Nang")
+                width: 178
+                height: 55
                 anchors.horizontalCenter: parent.horizontalCenter
-                z: 2
+                horizontalAlignment: Text.AlignHCenter
+                color: "#FFF"
+                font.pointSize: 15
+            }
+            Text {
+                 id: texttemp
+                 text: qsTr("29°")
+                 width: 91
+                 height: 90
+                 anchors.horizontalCenter: parent.horizontalCenter
+                 anchors.top: textcity.bottom
+                 horizontalAlignment: Text.AlignHCenter
+                 anchors.topMargin: 5
+                 font.pointSize: 25
+                 color: "#FFF"
+                }
+            Text {
+                 id: textclear
+                 text: qsTr("CLEAR")
+                 width: 42
+                 height: 28
+                 anchors.horizontalCenter: parent.horizontalCenter
+                 anchors.top: texttemp.bottom
+                 horizontalAlignment: Text.AlignHCenter
+                 anchors.topMargin: 5
+                 font.pointSize: 9
+                 color: "#FFF"
+                }
+            Text {
+                id: textsta
+                text: qsTr("H: 30° L:12°")
+                width: 69
+                height: 28
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: textclear.bottom
+                horizontalAlignment: Text.AlignHCenter
+                anchors.topMargin: 2
+                font.pointSize: 9
+                color: "#FFF"
+            }
+            Row {
+                id: forecastRow
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                spacing: 10
 
-                Rectangle{
-                    id:imgmusiccr
-                    width: 186
-                    height: 217
-                    Image {
-                        id: imgmusiccurrent
-                        source: "Images/Music/imgjack.png"
-                        anchors.fill: parent
+                Repeater {
+                    model: 5
+                    delegate: Column {
+                        width: 42
+                        height: 77
+                        spacing: 2
+
+                        Text {
+                            text: (10 + index) + "PM"
+                            width: 41
+                            height: 20
+                            horizontalAlignment: Text.AlignHCenter
+                            font.pointSize: 7
+                            color: "#FFF"
+                        }
+
+                        Image {
+                            width: 31
+                            height: 33
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            source: "qrc:/Images/weather-ivi/Weather1.png"
+                        }
+
+                        Text {
+                            text: "29°"
+                            width: 31
+                            height: 20
+                            horizontalAlignment: Text.AlignHCenter
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: "#FFF"
+                            font.pointSize: 6
+                        }
                     }
                 }
-                Text {
-                    id: namemusiccurrent
-                    text: qsTr("Thien An oi")
-                    anchors.top: imgmusiccr.bottom
-                    anchors.left: imgmusiccr.left
-                    anchors.right: imgmusiccr.right
-                    anchors.topMargin: 10
-                    font.pointSize: 16
-                    color: "#FFF"
-                    horizontalAlignment: Text.AlignHCenter
-
-                }
-                Text {
-                    id: authmusiccurrent
-                    text: qsTr("Jackma")
-                    anchors.top: imgmusiccr.bottom
-                    anchors.topMargin: 50
-                    anchors.left: imgmusiccr.left
-                    anchors.right: imgmusiccr.right
-                    horizontalAlignment: Text.AlignHCenter
-                    color: "#FFF"
-                }
             }
 
-            Item {
-                id: musicnext
-                width: 129
-                height: 174
-                anchors.top: parent.top
-                anchors.topMargin: 30
-                anchors.right: parent.right
-                z: 1
-
-                Rectangle{
-                    id: imgmusicnxt
-                    width: 127
-                    height: 148
-                Image {
-                    id: imgmusicnext
-                    source: "Images/Music/imgjack.png"
-                    anchors.fill: parent
-                }
-                }
-                Text {
-                    id: namemusicnext
-                    text: qsTr("Thien An oi")
-                    anchors.top: imgmusicnxt.bottom
-                    anchors.left: imgmusicnxt.left
-                    anchors.right: imgmusicnxt.right
-                    anchors.topMargin: 10
-                    font.pointSize: 16
-                    color: "#FFF"
-                    horizontalAlignment: Text.AlignHCenter
-
-                }
-                Text {
-                    id: authmusicnext
-                    text: qsTr("Jackma")
-                    anchors.top: imgmusicnxt.bottom
-                    anchors.topMargin: 50
-                    anchors.left: imgmusicnxt.left
-                    anchors.right: imgmusicnxt.right
-                    horizontalAlignment: Text.AlignHCenter
-                    color: "#FFF"
-                }
-            }
 
         }
-        Item {
-            id: playbarmusic
-            width: 344
-            height: 53
-            anchors.top: playmusic.bottom
-            anchors.horizontalCenter: playmusic.horizontalCenter
-            anchors.topMargin: 10
-            Image {
-                id: premusic
-                source: "Images/Music/Previous.svg"
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Image {
-                id: bar
-                source: "Images/Music/Total.svg"
-                anchors.centerIn: parent
-            }
-            Image {
-                id: barprogress
-                source: "Images/Music/Played.svg"
-                anchors.left: bar.left
-                anchors.top: bar.top
-                height: bar.height
-                width: 0
-                smooth: true
 
-                // Animation chạy thanh tiến trình
-                NumberAnimation on width {
-                    from: 0
-                    to: bar.width     // chạy hết chiều dài thanh total
-                    duration: 10000   // 10 giây, có thể chỉnh bằng độ dài bài hát
-                    loops: Animation.Infinite  // nếu muốn lặp lại
-                    running: true
-                    easing.type: Easing.InOutQuad
-                }
-            }
-
-            Text {
-                id: timemusic
-                text: qsTr("-3:34")
-                anchors.top: bar.bottom
-                anchors.right: bar.right
-                color: "#FFF"
-                anchors.topMargin: 5
-            }
-            Image {
-                id: nextmusic
-                source: "Images/Music/Next.svg"
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-        }
 }
-    Item{
+
+    //content battery
+    Item {
         id: content2
         width: 365
         height: 390
         anchors.centerIn: background
         visible: false
-        Item {
+
+        BatteryItem {
             id: battery
-            width: parent.width
-            height: parent.height
-            Text {
-                id: textenergy
-                text: qsTr("Energy")
-                color: "#FFF"
-                anchors.horizontalCenter: parent.horizontalCenter
-                horizontalAlignment: Text.AlignHCenter
-                anchors.top: parent.top
-                anchors.topMargin: 20
-                font.pointSize: 15
-            }
-            Image {
-                id: headbattery
-                anchors.rightMargin: 0
-                anchors.leftMargin: 0
-                source: "Images/Battery/headbattery.png"
-                fillMode: Image.PreserveAspectFit
-                anchors.left: mainbattery.left
-                anchors.right: mainbattery.right
-                anchors.top: textenergy.bottom
-                anchors.topMargin: 15
-            }
-            Image {
-                id: mainbattery
-                source: "Images/Battery/mainbattery.png"
-                fillMode: Image.PreserveAspectFit
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: textenergy.bottom
-                anchors.topMargin: 40
+            widthBattery: 159
+            heightBattery: 250
+            chargeLevel: 150
+            isCharging: false
+            anchors.centerIn: parent
         }
+        Connections {
+            target: serialManager
+            onEspDataUpdated: function(data) {
+                // Chuyển % sang px
+                battery.chargeLevel = espData.pot34 * battery.heightBattery / 100
+
+                var delta = espData.pot34 - battery.previousCharge
+
+                // Chỉ cập nhật trạng thái nếu chênh lệch > 0.5
+                if (delta > 0.5) {
+                    battery.isCharging = true
+                } else if (delta < -0.5) {
+                    battery.isCharging = false
+                }
+
+                // Lưu giá trị lần này
+                battery.previousCharge = espData.pot34
+            }
+        }
+
     }
-        Item {
-            id: charging
-
-        }
-        Item {
-            id: nocharging
-        }
-
-  }
-
 
         Row {
                 id: pageIndicator
@@ -787,8 +661,8 @@ Window {
                     width: 13
                     height: 13
                     radius: 13
-                    color: content1.visible ? "white" : "#8A8A8A"
-                    opacity: content1.visible ? 1.0 : 0.5
+                    color: content2.visible ? "white" : "#8A8A8A"
+                    opacity: content2.visible ? 1.0 : 0.5
                 }
 
                 Rectangle {
@@ -796,8 +670,8 @@ Window {
                     width: 13
                     height: 13
                     radius: 13
-                    color: content2.visible ? "white" : "#8A8A8A"
-                    opacity: content2.visible ? 1.0 : 0.5
+                    color: content1.visible ? "white" : "#8A8A8A"
+                    opacity: content1.visible ? 1.0 : 0.5
                 }
             }
 
@@ -806,17 +680,15 @@ Window {
             anchors.fill: parent
             onReleased: {
                 if (touchPoints[0].x - touchPoints[0].startX > 100) {
-                    // Vuốt phải → về content1
-                    content1.visible = true
-                    content2.visible = false
+                    content2.visible = true
+                    content1.visible = false
                 } else if (touchPoints[0].startX - touchPoints[0].x > 100) {
                     // Vuốt trái → sang content2
-                    content1.visible = false
-                    content2.visible = true
+                    content2.visible = false
+                    content1.visible = true
                 }
             }
         }
 
     }
-
 
